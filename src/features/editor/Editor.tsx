@@ -43,7 +43,7 @@ import {
   type LayerKind,
   type Photo,
 } from "./model";
-const fonts = ["DM Sans", "Playfair Display", "Dancing Script", "Arial", "Georgia"];
+import { fontFaceCss, fonts } from "./fonts";
 const palette = [
   "#ffffff",
   "#244b3a",
@@ -133,6 +133,7 @@ export default function Editor() {
   const videoRef = useRef<HTMLVideoElement>(null);
   const streamRef = useRef<MediaStream | null>(null);
   const moveableRef = useRef<Moveable>(null);
+  const gesture = useRef<Partial<Layer>>({});
   const photo = photos.find((p) => p.id === activeId) ?? photos[0];
   const selected = photo?.layers.find((l) => l.id === selectedId);
   const scale = boardSize / 1080;
@@ -249,6 +250,10 @@ export default function Editor() {
           : p,
       ),
     );
+  }
+  function commitGesture() {
+    if (selectedId && Object.keys(gesture.current).length) updateLayer(selectedId, gesture.current);
+    gesture.current = {};
   }
   function updateStyle(patch: Partial<Layer>) {
     if (selected) {
@@ -374,6 +379,7 @@ export default function Editor() {
   }
   return (
     <div className="studio-app">
+      <style>{fontFaceCss}</style>
       <header className="studio-header">
         <a href="/" className="brand">
           <span className="brand-mark">
@@ -396,35 +402,12 @@ export default function Editor() {
         </Button>
       </header>
       <div className="studio-layout">
-        <nav className="tool-rail" aria-label="Ferramentas">
-          {[
-            { id: "photos", label: "Suas fotos", icon: Image },
-            { id: "text", label: "Texto", icon: Type },
-            { id: "shapes", label: "Formas", icon: Shapes },
-          ].map((t) => (
-            <Button
-              key={t.id}
-              variant="ghost"
-              className={`rail-button ${tool === t.id ? "is-active" : ""}`}
-              onClick={() => setTool(t.id)}
-            >
-              <t.icon size={23} />
-              <span>{t.label}</span>
-            </Button>
-          ))}
-          <div className="rail-bottom">
-            <Flower2 size={23} />
-          </div>
-        </nav>
         <aside className="library-panel">
           <div className="panel-title">
-            <h2>
-              {tool === "photos" ? "Suas fotos" : tool === "text" ? "Adicione texto" : "Formas"}
-            </h2>
-            {tool === "photos" && <span className="count">{photos.length}</span>}
+            <h2>Suas fotos</h2>
+            <span className="count">{photos.length}</span>
           </div>
-          {tool === "photos" ? (
-            <>
+          <>
               <div className="upload-actions">
                 <Button
                   className="photo-upload"
@@ -495,57 +478,6 @@ export default function Editor() {
                 Salvo neste navegador
               </div>
             </>
-          ) : tool === "text" ? (
-            <div className="text-options">
-              <Button variant="outline" onClick={() => addLayer("text")}>
-                <Plus />
-                <Type />
-                Adicionar texto
-              </Button>
-              {["DM Sans", "Playfair Display", "Dancing Script"].map((font) => (
-                <Button
-                  variant="ghost"
-                  className="font-example"
-                  key={font}
-                  style={{ fontFamily: font }}
-                  onClick={() => {
-                    addLayer("text");
-                    setPhotos((ps) =>
-                      ps.map((p) =>
-                        p.id === photo?.id
-                          ? {
-                              ...p,
-                              layers: p.layers.map((l, i) =>
-                                i === p.layers.length - 1 ? { ...l, font } : l,
-                              ),
-                            }
-                          : p,
-                      ),
-                    );
-                  }}
-                >
-                  Seu texto aqui
-                </Button>
-              ))}
-            </div>
-          ) : (
-            <div className="shape-options">
-              {[
-                { kind: "rectangle", label: "Retângulo", icon: Square },
-                { kind: "circle", label: "Círculo", icon: Circle },
-                { kind: "line", label: "Linha", icon: Minus },
-              ].map((s) => (
-                <Button
-                  key={s.kind}
-                  variant="outline"
-                  onClick={() => addLayer(s.kind as LayerKind)}
-                >
-                  <s.icon size={35} />
-                  <span>{s.label}</span>
-                </Button>
-              ))}
-            </div>
-          )}
         </aside>
         <main className="workspace">
           <div className="workspace-heading">
@@ -697,33 +629,52 @@ export default function Editor() {
                 throttleDrag={0}
                 throttleResize={0}
                 throttleRotate={0}
-                onDragStart={remember}
+                className="smooth-moveable"
+                onDragStart={() => {
+                  remember();
+                  gesture.current = {};
+                }}
+                onDrag={(e) => {
+                  e.target.style.left = `${e.left}px`;
+                  e.target.style.top = `${e.top}px`;
+                  gesture.current = { x: e.left / scale, y: e.top / scale };
+                }}
+                onDragEnd={commitGesture}
                 onResizeStart={(e) => {
                   remember();
-                  e.set([selected.width * scale, selected.height * scale]);
+                  gesture.current = {};
+                  e.setOrigin(["%", "%"]);
+                  if (e.dragStart) e.dragStart.set([selected.x * scale, selected.y * scale]);
                 }}
-                onRotateStart={(e) => {
-                  remember();
-                  e.set(selected.rotation);
-                }}
-                onDrag={(e) =>
-                  updateLayer(selected.id, {
-                    x: (selected.x * scale + (e.delta[0] ?? 0)) / scale,
-                    y: (selected.y * scale + (e.delta[1] ?? 0)) / scale,
-                  })
-                }
-                onResize={(e) =>
-                  updateLayer(selected.id, {
+                onResize={(e) => {
+                  const el = e.target as HTMLElement;
+                  el.style.width = `${e.width}px`;
+                  el.style.height = `${e.height}px`;
+                  el.style.left = `${e.drag.beforeTranslate[0]}px`;
+                  el.style.top = `${e.drag.beforeTranslate[1]}px`;
+                  const patch: Partial<Layer> = {
                     width: Math.max(12, e.width / scale),
                     height: Math.max(8, e.height / scale),
-                    x: selected.x + (e.drag.delta[0] ?? 0) / scale,
-                    y: selected.y + (e.drag.delta[1] ?? 0) / scale,
-                    ...(selected.kind === "text"
-                      ? { fontSize: (selected.fontSize * (e.width / scale)) / selected.width }
-                      : {}),
-                  })
-                }
-                onRotate={(e) => updateLayer(selected.id, { rotation: e.rotation })}
+                    x: (e.drag.beforeTranslate[0] ?? 0) / scale,
+                    y: (e.drag.beforeTranslate[1] ?? 0) / scale,
+                  };
+                  if (selected.kind === "text") {
+                    patch.fontSize = (selected.fontSize * (e.width / scale)) / selected.width;
+                    el.style.fontSize = `${patch.fontSize * scale}px`;
+                  }
+                  gesture.current = patch;
+                }}
+                onResizeEnd={commitGesture}
+                onRotateStart={(e) => {
+                  remember();
+                  gesture.current = {};
+                  e.set(selected.rotation);
+                }}
+                onRotate={(e) => {
+                  e.target.style.transform = `rotate(${e.rotation}deg)`;
+                  gesture.current = { rotation: e.rotation };
+                }}
+                onRotateEnd={commitGesture}
               />
             )}
           </div>
@@ -760,14 +711,34 @@ export default function Editor() {
             <span />
             <Button
               variant="ghost"
-              onClick={() => {
-                setTool("shapes");
-              }}
+              onClick={() => setTool(tool === "shapes" ? "photos" : "shapes")}
               disabled={!photo}
+              aria-expanded={tool === "shapes"}
             >
               <Shapes />
               Adicionar forma
             </Button>
+            {tool === "shapes" && (
+              <div className="shape-menu">
+                {[
+                  { kind: "rectangle", label: "Retângulo", icon: Square },
+                  { kind: "circle", label: "Círculo", icon: Circle },
+                  { kind: "line", label: "Linha", icon: Minus },
+                ].map((s) => (
+                  <Button
+                    key={s.kind}
+                    variant="outline"
+                    onClick={() => {
+                      addLayer(s.kind as LayerKind);
+                      setTool("photos");
+                    }}
+                  >
+                    <s.icon />
+                    {s.label}
+                  </Button>
+                ))}
+              </div>
+            )}
             <span />
             <Button variant="ghost" onClick={() => fileRef.current?.click()}>
               <ImagePlus />

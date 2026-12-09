@@ -1193,3 +1193,41 @@ button {
     transition: none !important;
   }
 }
+
+/* Single photo panel layout (tool rail removed) */
+.studio-layout {
+  grid-template-columns: 252px minmax(0, 1fr) 254px;
+}
+@media (min-width: 1600px) {
+  .studio-layout { grid-template-columns: 280px minmax(0, 1fr) 280px; }
+}
+@media (max-width: 1200px) {
+  .studio-layout { grid-template-columns: 210px minmax(0, 1fr) 220px; }
+}
+@media (max-width: 1000px) {
+  .studio-layout { grid-template-columns: 190px minmax(0, 1fr); }
+  .properties-panel { grid-column: 2; }
+}
+.quick-add { position: relative; }
+.shape-menu {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 6px;
+  padding: 6px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.12);
+  z-index: 20;
+}
+.shape-menu button { flex-direction: row !important; height: 38px !important; font-size: 11px !important; }
+.design-layer { touch-action: none; will-change: left, top, transform; }
+.smooth-moveable .moveable-control {
+  width: 18px !important;
+  height: 18px !important;
+  margin-top: -9px !important;
+  margin-left: -9px !important;
+}
