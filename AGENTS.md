@@ -28,3 +28,8 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Editor architecture
+- Keep photo and layer state in the editor feature and persist a versioned project in browser localStorage after hydration; this preserves per-photo work without server storage.
+- Use react-moveable for pointer, resize, rotate and pinch manipulation in display coordinates, converting back to a 1080-square model; this keeps editing independent of screen size.
+- Export the rendered artboard with html-to-image and a 1080-pixel output; this preserves the same composition as the editor.
