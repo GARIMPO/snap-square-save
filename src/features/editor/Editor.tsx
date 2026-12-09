@@ -22,7 +22,6 @@ import {
   X,
   Sparkles,
   Image,
-  MousePointer2,
   Flower2,
   Layers,
   Bold,
@@ -52,6 +51,7 @@ const palette = [
   "#829bba",
   "#a0b995",
 ];
+const EMPTY_TEXT_LAYER = createLayer("text", "empty-text");
 function initialPhoto(): Photo {
   return {
     id: "example",
@@ -138,6 +138,9 @@ export default function Editor() {
   const gesture = useRef<Partial<Layer>>({});
   const photo = photos.find((p) => p.id === activeId) ?? photos[0];
   const selected = photo?.layers.find((l) => l.id === selectedId);
+  const panelItem =
+    selected ?? photo?.layers.find((layer) => layer.kind === "text") ?? photo?.layers[0] ?? EMPTY_TEXT_LAYER;
+  const panelItemExists = photo?.layers.some((layer) => layer.id === panelItem.id) ?? false;
   const scale = boardSize / 1080;
   useEffect(() => {
     try {
@@ -258,9 +261,9 @@ export default function Editor() {
     gesture.current = {};
   }
   function updateStyle(patch: Partial<Layer>) {
-    if (selected) {
+    if (panelItemExists) {
       remember();
-      updateLayer(selected.id, patch);
+      updateLayer(panelItem.id, patch);
     }
   }
   function setLayers(layers: Layer[]) {

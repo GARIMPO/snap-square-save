@@ -622,103 +622,6 @@ button {
   font-size: 10px;
   margin: 23px 0 2px;
 }
-.unselected-panel {
-  padding-top: 34px;
-}
-.detail-illustration {
-  position: relative;
-  width: 82px;
-  height: 82px;
-  margin: 0 auto 24px;
-  background: var(--secondary);
-  border-radius: 50%;
-  display: grid;
-  place-items: center;
-  color: var(--primary);
-}
-.detail-illustration span {
-  position: absolute;
-  width: 7px;
-  height: 7px;
-  background: var(--pink);
-  left: -4px;
-  top: 17px;
-  border-radius: 2px;
-  transform: rotate(25deg);
-}
-.detail-illustration span:last-child {
-  left: auto;
-  right: -8px;
-  top: auto;
-  bottom: 17px;
-  width: 5px;
-  height: 5px;
-  background: var(--primary);
-}
-.unselected-panel h3 {
-  font-family: "Playfair Display", Georgia, serif;
-  text-align: center;
-  font-size: 23px;
-  font-weight: 400;
-  margin: 0 0 10px;
-}
-.unselected-panel p {
-  font-size: 11px;
-  text-align: center;
-  line-height: 1.8;
-  color: var(--muted-foreground);
-  margin: 0 0 34px;
-}
-.detail-separator {
-  height: 1px;
-  background: var(--border);
-  margin-bottom: 27px;
-}
-.mini-heading {
-  font-size: 9px;
-  color: var(--muted-foreground);
-}
-.project-detail {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  font-size: 10px;
-  padding: 19px 0 0;
-}
-.project-detail svg {
-  color: var(--muted-foreground);
-}
-.project-detail b {
-  margin-left: auto;
-  font-size: 10px;
-  font-weight: 500;
-  color: var(--muted-foreground);
-}
-.saved-note {
-  display: flex;
-  gap: 8px;
-  font-size: 10px;
-  line-height: 1.8;
-  background: var(--secondary);
-  color: var(--primary);
-  padding: 14px 11px;
-  border-radius: 6px;
-  margin-top: 28px;
-}
-.saved-note svg {
-  flex-shrink: 0;
-  margin-top: 3px;
-}
-.properties-footer {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  justify-content: center;
-  margin-top: auto;
-  padding-top: 50px;
-  font-size: 10px;
-  color: var(--muted-foreground);
-}
 .text-options {
   display: grid;
   gap: 14px;
@@ -1015,9 +918,6 @@ button {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 17px;
-  }
-  .properties-footer {
-    display: none;
   }
   .library-panel {
     grid-row: 1 / 3;
