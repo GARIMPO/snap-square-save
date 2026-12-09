@@ -23,8 +23,6 @@ import {
   Sparkles,
   Image,
   MousePointer2,
-  ZoomIn,
-  ZoomOut,
   Flower2,
   Layers,
   Bold,
@@ -69,6 +67,7 @@ function initialPhoto(): Photo {
         height: 250,
         font: "Playfair Display",
         fontSize: 108,
+        color: "#244b3a",
       },
       {
         ...createLayer("text", "subtitle"),
@@ -78,6 +77,7 @@ function initialPhoto(): Photo {
         width: 800,
         height: 45,
         fontSize: 25,
+        color: "#244b3a",
       },
       {
         ...createLayer("rectangle", "price-bg"),
@@ -95,6 +95,7 @@ function initialPhoto(): Photo {
         width: 270,
         height: 36,
         fontSize: 21,
+        color: "#244b3a",
       },
       {
         ...createLayer("text", "price"),
@@ -105,6 +106,7 @@ function initialPhoto(): Photo {
         height: 75,
         fontSize: 55,
         bold: true,
+        color: "#244b3a",
       },
     ],
   };
@@ -122,7 +124,7 @@ export default function Editor() {
   const [cameraReady, setCameraReady] = useState(false);
   const [target, setTarget] = useState<HTMLElement | null>(null);
   const [editing, setEditing] = useState<string | null>(null);
-  const [zoom, setZoom] = useState(100);
+  const [fontOpen, setFontOpen] = useState(false);
   const [boardSize, setBoardSize] = useState(540);
   const [history, setHistory] = useState<Layer[][]>([]);
   const [future, setFuture] = useState<Layer[][]>([]);
@@ -185,11 +187,11 @@ export default function Editor() {
     const area = areaRef.current;
     if (!area) return;
     const observer = new ResizeObserver(() =>
-      setBoardSize((Math.min(area.clientWidth - 48, area.clientHeight - 28, 580) * zoom) / 100),
+      setBoardSize(Math.min(area.clientWidth - 48, area.clientHeight - 28, 580)),
     );
     observer.observe(area);
     return () => observer.disconnect();
-  }, [zoom]);
+  }, []);
   useEffect(() => {
     setTarget(
       selectedId
@@ -371,6 +373,13 @@ export default function Editor() {
       setBusy(false);
     }
   }
+  function deleteSelected() {
+    if (!photo || !selected) return;
+    remember();
+    setLayers(photo.layers.filter((layer) => layer.id !== selected.id));
+    setSelectedId(null);
+    setEditing(null);
+  }
   function removePhoto(id: string) {
     if (!window.confirm("Excluir esta foto e suas edições?")) return;
     const remaining = photos.filter((p) => p.id !== id);
@@ -408,88 +417,78 @@ export default function Editor() {
             <span className="count">{photos.length}</span>
           </div>
           <>
-              <div className="upload-actions">
-                <Button
-                  className="photo-upload"
-                  variant="outline"
-                  onClick={() => fileRef.current?.click()}
-                  disabled={busy}
-                >
-                  <ImagePlus />
-                  Adicionar foto
-                </Button>
-                <Button
-                  variant="secondary"
-                  className="camera-button"
-                  onClick={() => setCameraOpen(true)}
-                >
-                  <Camera />
-                  Usar câmera
-                </Button>
-              </div>
-              <div className="library-label">
-                SUA GALERIA
-                <span>
-                  {photos.length} {photos.length === 1 ? "foto" : "fotos"}
-                </span>
-              </div>
-              <div className="photo-grid">
-                {photos.map((p) => (
-                  <div className={`photo-item ${photo?.id === p.id ? "chosen" : ""}`} key={p.id}>
+            <div className="upload-actions">
+              <Button
+                className="photo-upload"
+                variant="outline"
+                onClick={() => fileRef.current?.click()}
+                disabled={busy}
+              >
+                <ImagePlus />
+                Adicionar foto
+              </Button>
+              <Button
+                variant="secondary"
+                className="camera-button"
+                onClick={() => setCameraOpen(true)}
+              >
+                <Camera />
+                Usar câmera
+              </Button>
+            </div>
+            <div className="library-label">
+              SUA GALERIA
+              <span>
+                {photos.length} {photos.length === 1 ? "foto" : "fotos"}
+              </span>
+            </div>
+            <div className="photo-grid">
+              {photos.map((p) => (
+                <div className={`photo-item ${photo?.id === p.id ? "chosen" : ""}`} key={p.id}>
+                  <Button
+                    variant="ghost"
+                    className="photo-thumbnail"
+                    onClick={() => choosePhoto(p.id)}
+                    aria-label={`Abrir ${p.name}`}
+                  >
+                    <img src={p.src} alt={p.name} />
+                    {photo?.id === p.id && (
+                      <span className="photo-check">
+                        <Check size={13} />
+                      </span>
+                    )}
+                  </Button>
+                  <div className="photo-item-caption">
+                    <span>{p.id === "example" ? "Foto de exemplo" : p.name}</span>
                     <Button
                       variant="ghost"
-                      className="photo-thumbnail"
-                      onClick={() => choosePhoto(p.id)}
-                      aria-label={`Abrir ${p.name}`}
+                      size="icon"
+                      title="Excluir foto"
+                      aria-label={`Excluir ${p.name}`}
+                      onClick={() => removePhoto(p.id)}
                     >
-                      <img src={p.src} alt={p.name} />
-                      {photo?.id === p.id && (
-                        <span className="photo-check">
-                          <Check size={13} />
-                        </span>
-                      )}
+                      <Trash2 size={12} />
                     </Button>
-                    <div className="photo-item-caption">
-                      <span>{p.id === "example" ? "Foto de exemplo" : p.name}</span>
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        title="Excluir foto"
-                        aria-label={`Excluir ${p.name}`}
-                        onClick={() => removePhoto(p.id)}
-                      >
-                        <Trash2 size={12} />
-                      </Button>
-                    </div>
                   </div>
-                ))}
-                <Button
-                  variant="ghost"
-                  className="add-photo-tile"
-                  onClick={() => fileRef.current?.click()}
-                  aria-label="Adicionar outra foto"
-                >
-                  <Plus size={25} />
-                  <span>Nova foto</span>
-                </Button>
-              </div>
-              <div className="library-footer">
-                <span className="tiny-dot" />
-                Salvo neste navegador
-              </div>
-            </>
+                </div>
+              ))}
+              <Button
+                variant="ghost"
+                className="add-photo-tile"
+                onClick={() => fileRef.current?.click()}
+                aria-label="Adicionar outra foto"
+              >
+                <Plus size={25} />
+                <span>Nova foto</span>
+              </Button>
+            </div>
+            <div className="library-footer">
+              <span className="tiny-dot" />
+              Salvo neste navegador
+            </div>
+          </>
         </aside>
         <main className="workspace">
-          <div className="workspace-heading">
-            <div>
-              <span className="eyebrow">UM TOQUE SEU, UMA VITRINE ÚNICA</span>
-              <h1>Crie. Encante. Compartilhe.</h1>
-            </div>
-            <span className="format-badge">
-              <Square size={14} />
-              Quadrado · 1:1
-            </span>
-          </div>
           <div className="canvas-toolbar">
             <div className="canvas-name">
               <span className="canvas-status" />
@@ -678,30 +677,18 @@ export default function Editor() {
               />
             )}
           </div>
-          <div className="canvas-bottom">
-            <span>
-              <Square size={13} />
-              1080 × 1080 px
-            </span>
-            <div className="zoom-controls">
-              <Button
-                variant="ghost"
-                size="icon"
-                aria-label="Diminuir visualização"
-                onClick={() => setZoom((z) => Math.max(50, z - 10))}
-              >
-                <ZoomOut />
-              </Button>
-              <span>{zoom}%</span>
-              <Button
-                variant="ghost"
-                size="icon"
-                aria-label="Aumentar visualização"
-                onClick={() => setZoom((z) => Math.min(120, z + 10))}
-              >
-                <ZoomIn />
-              </Button>
-            </div>
+          <div className="canvas-actions">
+            <Button
+              variant="ghost"
+              size="icon"
+              className="delete-layer"
+              aria-label="Excluir item selecionado"
+              title={selected ? "Excluir item selecionado" : "Selecione um item para excluir"}
+              disabled={!selected}
+              onClick={deleteSelected}
+            >
+              <Trash2 />
+            </Button>
           </div>
           <div className="quick-add">
             <Button variant="ghost" onClick={() => addLayer("text")} disabled={!photo}>
@@ -765,17 +752,41 @@ export default function Editor() {
             <div className="properties-content">
               {selected.kind === "text" && (
                 <>
-                  <label className="field-label">
-                    Fonte
-                    <select
-                      value={selected.font}
-                      onChange={(e) => updateStyle({ font: e.target.value })}
-                    >
-                      {fonts.map((f) => (
-                        <option key={f}>{f}</option>
-                      ))}
-                    </select>
-                  </label>
+                  <div className="field-label font-field">
+                    <span>Fonte</span>
+                    <div className="font-picker">
+                      <Button
+                        variant="outline"
+                        className="font-select"
+                        style={{ fontFamily: selected.font }}
+                        aria-haspopup="listbox"
+                        aria-expanded={fontOpen}
+                        onClick={() => setFontOpen((open) => !open)}
+                      >
+                        <span>{selected.font}</span>
+                        <ChevronDown />
+                      </Button>
+                      {fontOpen && (
+                        <div className="font-options" role="listbox" aria-label="Escolher fonte">
+                          {fonts.map((font) => (
+                            <button
+                              type="button"
+                              role="option"
+                              aria-selected={selected.font === font}
+                              key={font}
+                              style={{ fontFamily: font }}
+                              onClick={() => {
+                                updateStyle({ font });
+                                setFontOpen(false);
+                              }}
+                            >
+                              {font}
+                            </button>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  </div>
                   <div className="font-row">
                     <label className="field-label">
                       Tamanho
@@ -890,19 +901,6 @@ export default function Editor() {
                   }}
                 >
                   <ArrowUpToLine />
-                </Button>
-                <Button
-                  variant="outline"
-                  title="Excluir item"
-                  aria-label="Excluir item"
-                  onClick={() => {
-                    if (!photo) return;
-                    remember();
-                    setLayers(photo.layers.filter((l) => l.id !== selected.id));
-                    setSelectedId(null);
-                  }}
-                >
-                  <Trash2 />
                 </Button>
               </div>
             </div>

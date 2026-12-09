@@ -28,7 +28,7 @@ export function createLayer(kind: LayerKind, id: string): Layer {
     width: kind === "circle" ? 260 : 540,
     height: kind === "text" ? 120 : kind === "line" ? 12 : 260,
     rotation: 0,
-    color: kind === "text" ? "#244b3a" : "#ffffff",
+    color: "#ffffff",
     opacity: 1,
     font: "DM Sans",
     fontSize: 70,

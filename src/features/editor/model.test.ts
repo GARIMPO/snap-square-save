@@ -8,6 +8,9 @@ import {
   resetPhotoLayers,
 } from "./model";
 describe("Edições da vitrine", () => {
+  it("cria novos textos em branco para ficarem legíveis sobre a foto", () => {
+    expect(createLayer("text", "novo-texto").color).toBe("#ffffff");
+  });
   it("restaura todas as propriedades das camadas de cada foto", () => {
     const layer = {
       ...createLayer("text", "text-1"),
